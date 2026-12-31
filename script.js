@@ -283,13 +283,100 @@ function initBackToTop() {
   );
 }
 
-/* ---------- Graphics rest while they are off screen ---------- */
+/* ---------- Hero machine: opens layer by layer on scroll ---------- */
 function initGraphics() {
-  if (!("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver((entries) =>
-    entries.forEach((e) => e.target.classList.toggle("off", !e.isIntersecting))
-  );
-  document.querySelectorAll(".holo").forEach((h) => io.observe(h));
+  const holos = document.querySelectorAll(".holo");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) =>
+      entries.forEach((e) => e.target.classList.toggle("off", !e.isIntersecting))
+    );
+    holos.forEach((h) => io.observe(h));
+  }
+
+  const copy = document.querySelector(".hero-copy");
+  const track = document.querySelector(".hero-track");
+  const machine = document.querySelector(".machine");
+  if (!track || !machine) return;
+  const decks = ["k4", "k3", "k2", "k1"].map((c) => machine.querySelector("." + c));
+  const wires = [...machine.querySelectorAll(".wire-g")];
+  const packets = [...machine.querySelectorAll(".pk")];
+  const list = document.querySelector(".layers");
+  const items = [...list.querySelectorAll("li")];
+  const CLOSED = [51, 51, 57]; // gap between decks, in drawing units
+  const SPREAD = 122;
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const ease = (t) => t * t * (3 - 2 * t);
+  // Left corner of each layer in the drawing, top layer first
+  const CORNER = [[68, 378], [68, 451], [68, 523], [68, 603]];
+  const SCALE = 0.8, SHIFT = 0.13, REST = 0.12;
+  let open = REST, target = REST, hover = 0, frame = 0, step = -2;
+
+  const draw = () => {
+    const lift = [0, 1, 2, 3].map((i) => -SPREAD * open * i);
+    decks.forEach((d, i) => (d.style.transform = `translateY(${lift[i].toFixed(2)}px)`));
+    const gap = CLOSED.map((c) => c + SPREAD * open);
+    wires.forEach((w) => {
+      const i = +w.dataset.gap;
+      w.style.transform = `translate(${w.dataset.x}px, ${(+w.dataset.y + lift[i]).toFixed(2)}px) scaleY(${(gap[i] / 100).toFixed(4)})`;
+    });
+    packets.forEach((k) => {
+      const i = +k.dataset.gap;
+      k.style.transform = `translateY(${(lift[i] - gap[i]).toFixed(2)}px)`;
+      k.style.setProperty("--dy", `${gap[i].toFixed(1)}px`);
+    });
+    const t = clamp((open - REST) / (1 - REST));
+    machine.style.transform = `translateY(${(t * SHIFT * 100).toFixed(2)}%) scale(${(1 - t * (1 - SCALE)).toFixed(4)})`;
+  };
+
+  const tick = () => {
+    const goal = Math.max(target, hover);
+    open += (goal - open) * 0.16;
+    if (Math.abs(goal - open) < 0.0006) open = goal;
+    draw();
+    frame = open === goal ? 0 : requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
+
+  if (!document.documentElement.classList.contains("motion")) { draw(); return; }
+
+  // Each label's line ends exactly where its layer comes to rest.
+  const place = () => {
+    const u = machine.offsetHeight / 820;
+    items.forEach((li, i) => {
+      const x = (320 + (CORNER[i][0] - 320) * SCALE) * u + machine.offsetLeft;
+      const y = (410 + (CORNER[i][1] - SPREAD * (3 - i) - 410) * SCALE + SHIFT * 820) * u + machine.offsetTop;
+      li.style.setProperty("--x", `${x.toFixed(1)}px`);
+      li.style.setProperty("--y", `${y.toFixed(1)}px`);
+    });
+  };
+
+  const read = () => {
+    const vh = window.innerHeight;
+    // The intro clears out before the layer labels arrive.
+    const left = copy.getBoundingClientRect().bottom / copy.offsetHeight;
+    copy.style.opacity = window.innerWidth > 860 ? clamp((left - 0.42) / 0.2).toFixed(3) : "";
+    const range = vh * 2.5;
+    const p = clamp(1 - (track.getBoundingClientRect().bottom - vh) / range);
+    target = REST + (1 - REST) * ease(clamp(p / 0.24));
+    // 0..3 = one layer in focus, 4 = the whole system again
+    const next = p < 0.23 ? -1 : Math.min(4, Math.floor((p - 0.23) / 0.165));
+    if (next !== step) {
+      step = next;
+      list.classList.toggle("on", step >= 0);
+      items.forEach((li, i) => li.classList.toggle("on", step === i || (step === 4 && (i === 3 || window.innerWidth > 860))));
+      decks.forEach((d, i) => d.classList.toggle("dim", step >= 0 && step < 4 && step !== 3 - i));
+    }
+    wake();
+  };
+  window.addEventListener("scroll", read, { passive: true });
+  window.addEventListener("resize", () => { place(); read(); });
+  if (window.matchMedia("(hover: hover)").matches) {
+    machine.addEventListener("pointerenter", () => { hover = REST + 0.07; wake(); });
+    machine.addEventListener("pointerleave", () => { hover = 0; wake(); });
+  }
+  place();
+  read();
+  draw();
 }
 
 /* ---------- Scenes: each graphic assembles once, when it is first seen ---------- */
