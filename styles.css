@@ -1633,7 +1633,7 @@ html:not(.motion) .layers ol { display: grid; grid-template-columns: repeat(auto
 
 /* Footer */
 .site-footer { background: var(--bg-inset); border: 0; padding: 0 0 34px; overflow: clip; }
-.footer-mark { font-family: var(--serif); font-weight: 480; font-size: 12.2vw; line-height: 1; letter-spacing: -.045em; white-space: nowrap; text-align: center; padding: 0 0 .22em; } .footer-mark span { color: var(--accent); }
+.footer-mark { font-family: var(--serif); font-weight: 480; font-size: clamp(30px, 3vw, 42px); line-height: 1.1; letter-spacing: -.03em; white-space: nowrap; text-align: center; padding: 44px 0 28px; } .footer-mark span { color: var(--accent); }
 .footer-inner { border-top: 1px solid var(--line); padding-top: 26px; } .footer-meta { font-family: var(--sans); font-size: 14.5px; text-transform: none; letter-spacing: 0; }
 
 @media (max-width: 1100px) {
@@ -1659,7 +1659,7 @@ html:not(.motion) .layers ol { display: grid; grid-template-columns: repeat(auto
 }
 .cert-list { border-top: 0; }
 @media (min-width: 1101px) { .cert-item a > * { grid-row: 1; } .cert-issuer { grid-column: 1; } .cert-name { grid-column: 2; } .cert-tags { grid-column: 3; } .cert-arrow { grid-column: 4; } }
-@media (max-width: 560px) { .footer-mark { font-size: 11vw; } .footer-meta .meta-sep { display: none; } .footer-meta { flex-direction: column; gap: 4px; } }
+@media (max-width: 560px) { .footer-meta .meta-sep { display: none; } .footer-meta { flex-direction: column; gap: 4px; } }
 [data-theme="light"] .holo .bearf { fill: var(--h-top); }
 :root[data-theme="light"] { --accent: #1a66c2; }
 .cert-name { text-wrap: balance; }

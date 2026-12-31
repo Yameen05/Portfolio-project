@@ -1,9 +1,9 @@
 # Yameen Alsaaidah — Portfolio
 
 [![Live Website](https://img.shields.io/badge/Visit-yameenrizeq.com-bc4a1c?style=for-the-badge)](https://yameenrizeq.com)
-[![GitHub Source](https://img.shields.io/badge/Source-Code-black?style=for-the-badge&logo=github)](https://github.com/Yameen05/portfolio)
+[![GitHub Source](https://img.shields.io/badge/Source-Code-black?style=for-the-badge&logo=github)](https://github.com/Yameen05/Portfolio-project)
 
-**Official portfolio website** showcasing my projects, skills, and journey as a senior Computer Science student at UNC Charlotte pursuing B.S. and Early Entry M.S. degrees. Hosted on a custom domain (`yameenrizeq.com`).
+**Official portfolio website** showcasing my projects, skills, and journey as a Software Engineer at RAZOR and Computer Science student at UNC Charlotte pursuing B.S. and Early Entry M.S. degrees. Hosted on a custom domain (`yameenrizeq.com`).
 
 ## ✨ Design & Features
 
@@ -42,8 +42,8 @@ portfolio/
 ## 🔧 Local Development
 
 ```bash
-git clone https://github.com/Yameen05/portfolio.git
-cd portfolio
+git clone https://github.com/Yameen05/Portfolio-project.git
+cd Portfolio-project
 python3 -m http.server 3456
 # open http://localhost:3456
 ```
