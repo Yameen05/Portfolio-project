@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initGraphics();
   initScenes();
   initScrollStory();
+  initShots();
 });
 
 /* ---------- Theme ---------- */
@@ -474,4 +475,23 @@ function initScrollStory() {
       window.scrollTo({ top: window.scrollY + box.getBoundingClientRect().top + before - parseFloat(getComputedStyle(c).top), behavior: "instant" });
     })
   );
+}
+
+/* ---------- App screenshots open full size ---------- */
+function initShots() {
+  const view = document.getElementById("shot-view");
+  if (!view?.showModal) return;
+  const img = view.querySelector("img");
+  document.querySelectorAll(".shot").forEach((b) =>
+    b.addEventListener("click", () => {
+      img.width = b.dataset.w;
+      img.height = b.dataset.h;
+      img.alt = b.dataset.alt;
+      img.src = b.dataset.shot;
+      view.showModal();
+    })
+  );
+  // Anything but the picture closes it; Esc works on its own.
+  view.addEventListener("click", (e) => e.target !== img && view.close());
+  view.addEventListener("close", () => img.removeAttribute("src"));
 }
