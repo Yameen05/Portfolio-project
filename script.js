@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initClock();
   initContactForm();
   initBackToTop();
-  initMachine();
+  initGraphics();
   initScenes();
   initScrollStory();
 });
@@ -283,88 +283,13 @@ function initBackToTop() {
   );
 }
 
-/* ---------- Hero machine: opens layer by layer on scroll ---------- */
-function initMachine() {
-  const holos = document.querySelectorAll(".holo");
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) =>
-      entries.forEach((e) => e.target.classList.toggle("off", !e.isIntersecting))
-    );
-    holos.forEach((h) => io.observe(h));
-  }
-
-  const track = document.querySelector(".hero-track");
-  const machine = document.querySelector(".machine");
-  if (!track || !machine) return;
-  const decks = ["k4", "k3", "k2", "k1"].map((c) => machine.querySelector("." + c));
-  const wires = [...machine.querySelectorAll(".wire-g")];
-  const packets = [...machine.querySelectorAll(".pk")];
-  const portrait = machine.querySelector(".hero-portrait");
-  const caption = document.querySelector(".hero-stage .portrait-caption");
-  const cue = document.querySelector(".hero .scroll-cue");
-  const list = document.querySelector(".layers");
-  const items = [...list.querySelectorAll("li")];
-  const CLOSED = [51, 51, 57]; // gap between decks, in drawing units
-  const SPREAD = 122;
-  const clamp = (v) => Math.min(1, Math.max(0, v));
-  const ease = (t) => t * t * (3 - 2 * t);
-  let open = 0, target = 0, hover = 0, frame = 0, step = -2;
-
-  const draw = () => {
-    const lift = [0, 1, 2, 3].map((i) => -SPREAD * open * i);
-    decks.forEach((d, i) => (d.style.transform = `translateY(${lift[i].toFixed(2)}px)`));
-    const gap = CLOSED.map((c) => c + SPREAD * open);
-    wires.forEach((w) => {
-      const i = +w.dataset.gap;
-      w.style.transform = `translate(${w.dataset.x}px, ${(+w.dataset.y + lift[i]).toFixed(2)}px) scaleY(${(gap[i] / 100).toFixed(4)})`;
-    });
-    packets.forEach((k) => {
-      const i = +k.dataset.gap;
-      k.style.transform = `translateY(${(lift[i] - gap[i]).toFixed(2)}px)`;
-      k.style.setProperty("--dy", `${gap[i].toFixed(1)}px`);
-    });
-    machine.style.transform = `translateY(${(open * 11).toFixed(2)}%) scale(${(1 - open * 0.17).toFixed(4)})`;
-    const away = clamp((open - 0.04) / 0.3);
-    portrait.style.transform = `translateY(${(-open * 78).toFixed(1)}%)`;
-    portrait.style.opacity = caption.style.opacity = (1 - away).toFixed(3);
-    if (cue) cue.style.opacity = clamp(1 - (open - 0.08) * 12).toFixed(3);
-    portrait.style.visibility = away === 1 ? "hidden" : "";
-  };
-
-  const tick = () => {
-    const goal = Math.max(target, hover);
-    open += (goal - open) * 0.16;
-    if (Math.abs(goal - open) < 0.0006) open = goal;
-    draw();
-    frame = open === goal ? 0 : requestAnimationFrame(tick);
-  };
-  const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
-
-  if (!document.documentElement.classList.contains("motion")) { draw(); return; }
-
-  const read = () => {
-    const vh = window.innerHeight;
-    const range = vh * 2.5;
-    const p = clamp(1 - (track.getBoundingClientRect().bottom - vh) / range);
-    target = ease(clamp(p / 0.26));
-    // 0..3 = one layer in focus, 4 = the whole system again
-    const next = p < 0.3 ? -1 : Math.min(4, Math.floor((p - 0.3) / 0.155));
-    if (next !== step) {
-      step = next;
-      list.classList.toggle("on", step >= 0);
-      items.forEach((li, i) => li.classList.toggle("on", step === i || (step === 4 && (i === 3 || window.innerWidth > 760))));
-      decks.forEach((d, i) => d.classList.toggle("dim", step >= 0 && step < 4 && step !== 3 - i));
-    }
-    wake();
-  };
-  window.addEventListener("scroll", read, { passive: true });
-  window.addEventListener("resize", read);
-  if (window.matchMedia("(hover: hover)").matches) {
-    machine.addEventListener("pointerenter", () => { hover = 0.07; wake(); });
-    machine.addEventListener("pointerleave", () => { hover = 0; wake(); });
-  }
-  read();
-  draw();
+/* ---------- Graphics rest while they are off screen ---------- */
+function initGraphics() {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) =>
+    entries.forEach((e) => e.target.classList.toggle("off", !e.isIntersecting))
+  );
+  document.querySelectorAll(".holo").forEach((h) => io.observe(h));
 }
 
 /* ---------- Scenes: each graphic assembles once, when it is first seen ---------- */
