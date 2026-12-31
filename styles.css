@@ -1639,3 +1639,19 @@ html:not(.motion) .layers ol { display: grid; grid-template-columns: repeat(auto
 .cert-name { text-wrap: balance; }
 @media (min-width: 1101px) { .degree-name { font-size: clamp(27px, 2.4vw, 36px); } }
 .scroll-cue:focus-visible { opacity: 1 !important; }
+
+/* Contact card: details and form share one frame */
+.contact-top { margin-bottom: clamp(28px, 5vh, 52px); }
+.contact-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 0; align-items: stretch; border: 1px solid color-mix(in srgb, var(--ink-faint) 55%, transparent); border-radius: 26px; background: var(--bg-raised); }
+.contact-side, .contact-form { padding: clamp(28px, 3.4vw, 48px); }
+.contact-side { display: flex; flex-direction: column; gap: 24px; border-right: 1px solid var(--line); }
+.contact-email { font-size: clamp(21px, 1.85vw, 27px); margin: 0; }
+.contact-form { gap: 20px; } .form-row { gap: 20px; }
+.form-field input, .form-field textarea { border: 1px solid var(--ink-faint); border-radius: 12px; padding: 13px 16px; font-size: 16.5px; }
+.form-field textarea { min-height: 150px; }
+.form-field input:focus, .form-field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+@media (max-width: 900px) {
+  .contact-grid { grid-template-columns: minmax(0, 1fr); border-radius: 22px; }
+  .contact-side { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 560px) { .contact-side, .contact-form { padding: 24px 20px; } }
