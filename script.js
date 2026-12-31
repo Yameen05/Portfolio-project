@@ -16,6 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initContactForm();
   initBackToTop();
   initMachine();
+  initScenes();
+  initScrollStory();
 });
 
 /* ---------- Theme ---------- */
@@ -363,4 +365,101 @@ function initMachine() {
   }
   read();
   draw();
+}
+
+/* ---------- Scenes: each graphic assembles once, when it is first seen ---------- */
+function initScenes() {
+  if (!document.documentElement.classList.contains("motion") || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.remove("wait");
+        e.target.classList.add("build");
+        obs.unobserve(e.target);
+      });
+    },
+    { threshold: 0.25 }
+  );
+  document.querySelectorAll(".job").forEach((s) => {
+    if (s.getBoundingClientRect().top < window.innerHeight) return;
+    s.classList.add("wait");
+    io.observe(s);
+  });
+}
+
+/* ---------- Scroll story: reading line, career line, project stack ---------- */
+function initScrollStory() {
+  if (!document.documentElement.classList.contains("motion")) return;
+  const lead = document.querySelector("[data-read]");
+  const roles = document.getElementById("roles");
+  const fill = roles?.querySelector(".spine i");
+  const nodes = roles ? [...roles.querySelectorAll(".role-node")] : [];
+  const cards = [...document.querySelectorAll(".proj")];
+
+  // Split the opening line into words so it can light up as it is read.
+  const words = [];
+  const split = (node) => {
+    [...node.childNodes].forEach((c) => {
+      if (c.nodeType === 1) return split(c);
+      if (c.nodeType !== 3) return;
+      const out = document.createDocumentFragment();
+      c.data.split(/(\s+)/).forEach((t) => {
+        if (!t.trim()) return out.append(t);
+        const w = document.createElement("span");
+        w.className = "word";
+        w.textContent = t;
+        words.push(w);
+        out.append(w);
+      });
+      c.replaceWith(out);
+    });
+  };
+  if (lead) split(lead);
+
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const vh = window.innerHeight;
+    if (lead) {
+      const r = lead.getBoundingClientRect();
+      const p = (vh * 0.92 - r.top) / (r.height + vh * 0.3);
+      words.forEach((w, i) => w.classList.toggle("lit", p > i / words.length));
+    }
+    if (roles) {
+      const r = roles.getBoundingClientRect();
+      const line = vh * 0.6;
+      if (r.top < vh && r.bottom > 0) {
+        fill.style.transform = `scaleY(${Math.min(1, Math.max(0, (line - r.top) / r.height)).toFixed(4)})`;
+        nodes.forEach((n) => n.classList.toggle("on", n.getBoundingClientRect().top < line));
+      }
+    }
+    // A project settles back slightly while the next one slides over it.
+    const tops = cards.map((c) => c.parentElement.getBoundingClientRect().top + c.offsetTop);
+    cards.forEach((c, i) => {
+      if (i === cards.length - 1) return;
+      const cover = getComputedStyle(c).position === "sticky" ? Math.min(1, Math.max(0, 1 - (tops[i + 1] - tops[i]) / c.offsetHeight)) : 0;
+      c.style.transform = cover ? `scale(${(1 - cover * 0.045).toFixed(4)})` : "";
+    });
+  };
+  const queue = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(update);
+    }
+  };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  update();
+
+  // Keyboard: bring a covered project back to the front when a link inside it is focused.
+  cards.forEach((c, i) =>
+    c.addEventListener("focusin", (e) => {
+      if (!e.target.matches(":focus-visible") || getComputedStyle(c).position !== "sticky") return;
+      const box = c.parentElement;
+      const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
+      const before = cards.slice(0, i).reduce((s, k) => s + k.offsetHeight + gap, 0);
+      window.scrollTo({ top: window.scrollY + box.getBoundingClientRect().top + before - parseFloat(getComputedStyle(c).top), behavior: "instant" });
+    })
+  );
 }
