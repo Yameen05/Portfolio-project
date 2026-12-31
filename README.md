@@ -3,7 +3,7 @@
 [![Live Website](https://img.shields.io/badge/Visit-yameenrizeq.com-bc4a1c?style=for-the-badge)](https://yameenrizeq.com)
 [![GitHub Source](https://img.shields.io/badge/Source-Code-black?style=for-the-badge&logo=github)](https://github.com/Yameen05/Portfolio-project)
 
-**Official portfolio website** showcasing my projects, skills, and journey as a Software Engineer at RAZOR and Computer Science student at UNC Charlotte pursuing B.S. and Early Entry M.S. degrees. Hosted on a custom domain (`yameenrizeq.com`).
+**Official portfolio website** showcasing my projects, skills, and journey as a Jr. Java Developer at RAZOR and Computer Science student at UNC Charlotte pursuing B.S. and Early Entry M.S. degrees. Hosted on a custom domain (`yameenrizeq.com`).
 
 ## ✨ Design & Features
 
